@@ -3,27 +3,38 @@ import requests
 
 API_KEY = 'AIzaSyBOEvN4OzAePlFp1fSRKWJlioA9r2WPZHw'
 AUTH_URL = 'https://www.googleapis.com/identitytoolkit/v3/relyingparty/verifyPassword'
-TRANSACTION_URL = 'http://platform.the-brawl.eu/api/transaction'
-ACCOUNT_ID = 'f24802e6-e2a2-46ad-ba25-caf423b73c70'
-USD_WALLET_ID = '1d0e3ee6-1fac-4246-a869-9c383ae8fa9c'
-BTC_WALLET_ID = '030bcff8-1bde-4b89-b814-b9c75cfda896'
-VALUATION_URL = f'https://platform.the-brawl.eu/api/account/{ACCOUNT_ID}/wallet/{BTC_WALLET_ID}/valuation'
+LOGIN_URL = 'https://platform.tradem.online/ui/api/auth/login'
+TRANSACTIONS_URL = 'https://platform.tradem.online/api/transactions'
+ACCOUNT_ID = '84e6f7eb-753b-473f-b564-d63a16731202'
+USD_WALLET_ID = 'e9b83639-f457-4513-ac5f-d0c08321661c'
+BTC_WALLET_ID = '4be1e9a5-874d-49b4-8f6e-1349514e15eb'
+VALUATION_URL = f'https://platform.tradem.online/api/wallet/{BTC_WALLET_ID}/valuation'
 
 data = {
-    "email": environ['THE_BRAWL_EMAIL'],
-    "password": environ['THE_BRAWL_PASSWORD'],
+    "email": environ['TRADEM_EMAIL'],
+    "password": environ['TRADEM_PASSWORD'],
     "returnSecureToken": True,
 }
 res = requests.post(AUTH_URL, json=data, params={'key': API_KEY}).json()
 id_token = res['idToken']
 
-res = requests.post(TRANSACTION_URL, headers={
-    'Authorization': f'Bearer {id_token}'
-}, json={
+res = requests.post(LOGIN_URL, headers={
+    'Authorization': id_token,
+}, verify=False)
+
+cookies = res.cookies.get_dict()
+HEADERS = {
+    "Content-Type": "application/json",
+	"Cache-Control": "no-cache",
+	"Pragma": "no-cache",
+	"x-content-original": "true"
+}
+
+res = requests.post(TRANSACTIONS_URL, headers=HEADERS, cookies=cookies, json={
     "sourceWalletId": USD_WALLET_ID,
     "destWalletId": BTC_WALLET_ID,
     "amountFromSourceWallet": 10,
-    "exchangeRate": 0.000023, # the lowest acceptable USD/BTC exchange rate
+    "exchangeRate": 0.000001, # the lowest acceptable USD/BTC exchange rate
 }, verify=False)
 
 print(res.json())
@@ -58,9 +69,7 @@ print(res.json())
 }
 """
 
-res = requests.get(VALUATION_URL, headers={
-    'Authorization': f'Bearer {id_token}'
-}, params={
+res = requests.get(VALUATION_URL, headers=HEADERS, cookies=cookies, params={
     'limit': 1,
 }, verify=False)
 

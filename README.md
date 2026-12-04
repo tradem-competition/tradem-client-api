@@ -6,7 +6,7 @@ In order to get the information about exchange rates, you need to integrate in y
 
 ## Transaction request
 
-### POST http://platform.tradem.online/api/transaction
+### POST https://platform.tradem.online/api/transactions
 #### Request body: {
 
 `sourceWalletId`: Source wallet ID available from the UI (see below)
@@ -21,13 +21,13 @@ In order to get the information about exchange rates, you need to integrate in y
 
 #### }
 
-#### Header:
+#### Headers:
 
-`Authorization`: `Bearer <id_token>` (see Python code example)
+See Python code example
 
 ## Wallet valuation request
 
-### GET http://platform.tradem.online/api/account/:account_id/wallet/:wallet_id/valuation
+### GET https://platform.tradem.online/api/wallet/:wallet_id/valuation
 #### Query parameters:
 
 `limit`: [*OPTIONAL*] Number of data points to return (to get the latest valuation just pass `?limit=1`, see the example code below)
@@ -38,9 +38,9 @@ In order to get the information about exchange rates, you need to integrate in y
 
 `offset`: [*OPTIONAL*] Omit the given number number of earlier data points to get some later ones
 
-#### Header:
+#### Headers:
 
-`Authorization`: `Bearer <id_token>` (see Python code example)
+See Python code example
 
 ## Where to find account ID (from URL or UI)
 ![Account ID](account-id.png "Where to find account ID")
@@ -53,7 +53,7 @@ In order to get the information about exchange rates, you need to integrate in y
 
 ## Examples
 ### Buying BTC for 10 USD
-POST http://platform.tradem.online/api/transaction \
+POST https://platform.tradem.online/api/transactions \
 Request body: { \
 `sourceWalletId`: `<USD_wallet_ID>` \
 `destWalletId`: `<BTC_wallet_ID>` \
@@ -62,7 +62,7 @@ Request body: { \
 }
 
 ### Buying 5 BTC for USD
-POST http://platform.tradem.online/api/transaction \
+POST https://platform.tradem.online/api/transactions \
 Request body: { \
 `sourceWalletId`: `<USD_wallet_ID>` \
 `destWalletId`: `<BTC_wallet_ID>` \
@@ -71,7 +71,7 @@ Request body: { \
 }
 
 ### Buying USD for 20 ETH
-POST http://platform.tradem.online/api/transaction \
+POST https://platform.tradem.online/api/transactions \
 Request body: { \
 `sourceWalletId`: `<ETH_wallet_ID>` \
 `destWalletId`: `<USD_wallet_ID>` \
@@ -80,7 +80,7 @@ Request body: { \
 }
 
 ### Buying 15 USD for ETH
-POST http://platform.tradem.online/api/transaction \
+POST https://platform.tradem.online/api/transactions \
 Request body: { \
 `sourceWalletId`: `<ETH_wallet_ID>` \
 `destWalletId`: `<USD_wallet_ID>` \
@@ -98,11 +98,12 @@ import requests
 
 API_KEY = 'AIzaSyBOEvN4OzAePlFp1fSRKWJlioA9r2WPZHw'
 AUTH_URL = 'https://www.googleapis.com/identitytoolkit/v3/relyingparty/verifyPassword'
-TRANSACTION_URL = 'http://platform.tradem.online/api/transaction'
-ACCOUNT_ID = 'f24802e6-e2a2-46ad-ba25-caf423b73c70'
-USD_WALLET_ID = '1d0e3ee6-1fac-4246-a869-9c383ae8fa9c'
-BTC_WALLET_ID = '030bcff8-1bde-4b89-b814-b9c75cfda896'
-VALUATION_URL = f'https://platform.tradem.online/api/account/{ACCOUNT_ID}/wallet/{BTC_WALLET_ID}/valuation'
+LOGIN_URL = 'https://platform.tradem.online/ui/api/auth/login'
+TRANSACTIONS_URL = 'https://platform.tradem.online/api/transactions'
+ACCOUNT_ID = '84e6f7eb-753b-473f-b564-d63a16731202'
+USD_WALLET_ID = 'e9b83639-f457-4513-ac5f-d0c08321661c'
+BTC_WALLET_ID = '4be1e9a5-874d-49b4-8f6e-1349514e15eb'
+VALUATION_URL = f'https://platform.tradem.online/api/wallet/{BTC_WALLET_ID}/valuation'
 
 data = {
     "email": environ['TRADEM_EMAIL'],
@@ -112,13 +113,23 @@ data = {
 res = requests.post(AUTH_URL, json=data, params={'key': API_KEY}).json()
 id_token = res['idToken']
 
-res = requests.post(TRANSACTION_URL, headers={
-    'Authorization': f'Bearer {id_token}'
-}, json={
+res = requests.post(LOGIN_URL, headers={
+    'Authorization': id_token,
+}, verify=False)
+
+cookies = res.cookies.get_dict()
+HEADERS = {
+    "Content-Type": "application/json",
+	"Cache-Control": "no-cache",
+	"Pragma": "no-cache",
+	"x-content-original": "true"
+}
+
+res = requests.post(TRANSACTIONS_URL, headers=HEADERS, cookies=cookies, json={
     "sourceWalletId": USD_WALLET_ID,
     "destWalletId": BTC_WALLET_ID,
     "amountFromSourceWallet": 10,
-    "exchangeRate": 0.000023, # the lowest acceptable USD/BTC exchange rate
+    "exchangeRate": 0.000001, # the lowest acceptable USD/BTC exchange rate
 }, verify=False)
 
 print(res.json())
@@ -153,9 +164,7 @@ print(res.json())
 }
 """
 
-res = requests.get(VALUATION_URL, headers={
-    'Authorization': f'Bearer {id_token}'
-}, params={
+res = requests.get(VALUATION_URL, headers=HEADERS, cookies=cookies, params={
     'limit': 1,
 }, verify=False)
 
