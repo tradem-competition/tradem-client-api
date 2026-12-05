@@ -25,6 +25,10 @@ In order to get the information about exchange rates, you need to integrate in y
 
 See Python code example
 
+#### Cookies:
+
+See Python code example
+
 ## Wallet valuation request
 
 ### GET https://platform.tradem.online/api/wallet/:wallet_id/valuation
@@ -39,6 +43,41 @@ See Python code example
 `offset`: [*OPTIONAL*] Omit the given number number of earlier data points to get some later ones
 
 #### Headers:
+
+See Python code example
+
+#### Cookies:
+
+See Python code example
+
+## Create loan request
+
+### POST https://platform.tradem.online/api/accounts/:account_id/loans
+#### Request body: {
+
+`currencyId`: `btc` or `eth`
+
+`amount`: Amount of chosen currency
+
+#### }
+
+#### Headers:
+
+See Python code example
+
+#### Cookies:
+
+See Python code example
+
+## Close loan request
+
+### PATCH https://platform.tradem.online/api/accounts/:account_id/loans/loan_id
+
+#### Headers:
+
+See Python code example
+
+#### Cookies:
 
 See Python code example
 
@@ -103,6 +142,7 @@ TRANSACTIONS_URL = 'https://platform.tradem.online/api/transactions'
 ACCOUNT_ID = '84e6f7eb-753b-473f-b564-d63a16731202'
 USD_WALLET_ID = 'e9b83639-f457-4513-ac5f-d0c08321661c'
 BTC_WALLET_ID = '4be1e9a5-874d-49b4-8f6e-1349514e15eb'
+LOANS_URL = f'https://platform.tradem.online/api/accounts/{ACCOUNT_ID}/loans'
 VALUATION_URL = f'https://platform.tradem.online/api/wallet/{BTC_WALLET_ID}/valuation'
 
 data = {
@@ -161,6 +201,107 @@ print(res.json())
 			}
 		}
 	]
+}
+"""
+
+res = requests.post(LOANS_URL, headers=HEADERS, cookies=cookies, json={
+    "currencyId": 'btc',
+    "amount": 10,
+}, verify=False)
+
+loan_data = res.json()
+loan_id = loan_data['loan']['id']
+print(loan_data)
+
+"""
+{
+  "loan": {
+    "id": "e3e4f9f3-bf35-4e15-8e05-278596108742",
+    "accountId": "84e6f7eb-753b-473f-b564-d63a16731202",
+    "currencyId": "btc",
+    "amount": "10",
+    "paidAmount": "0",
+    "time": "2026-12-05T08: 49: 56.781Z",
+    "closedAt": null,
+    "updatedAt": "2026-12-05T08: 49: 56.781Z",
+    "createdAt": "2026-12-05T08: 49: 56.781Z",
+    "transaction": {
+      "id": "0005ebaa-bdb6-458f-a817-db05dc4c0595",
+      "sourceWalletId": "e3cf5325-cdaf-4d7d-9808-dcb29654cc5b",
+      "amountFromSourceWallet": "10",
+      "destWalletId": "4be1e9a5-874d-49b4-8f6e-1349514e15eb",
+      "amountToDestWallet": "10",
+      "exchangeRate": "1",
+      "creatorId": "fd715233-3e73-4fc5-9a9c-db28dc9e98e6",
+      "state": "done",
+      "comment": "Loan disbursement - Loan ID: e3e4f9f3-bf35-4e15-8e05-278596108742",
+      "createdAt": "2026-12-05T08: 49: 56.785Z",
+      "updatedAt": "2026-12-05T08: 49: 56.780Z",
+      "sourceWalletVersion": "9",
+      "sourceWalletBalance": "999990.000",
+      "destWalletVersion": "11",
+      "destWalletBalance": "10.00132"
+    },
+    "provisionTransaction": {
+      "id": "31035cc2-d827-459c-99e6-67253e9e7c44",
+      "sourceWalletId": "e9b83639-f457-4513-ac5f-d0c08321661c",
+      "amountFromSourceWallet": "901.6",
+      "destWalletId": "82a7e9db-32da-4345-b798-90604ab5d549",
+      "amountToDestWallet": "901.6",
+      "exchangeRate": "1",
+      "creatorId": "fd715233-3e73-4fc5-9a9c-db28dc9e98e6",
+      "state": "done",
+      "comment": "Loan provision - Loan ID: e3e4f9f3-bf35-4e15-8e05-278596108742",
+      "createdAt": "2026-12-05T08: 49: 56.785Z",
+      "updatedAt": "2026-12-05T08: 49: 56.780Z",
+      "sourceWalletVersion": "9",
+      "sourceWalletBalance": "998947.83",
+      "destWalletVersion": "3",
+      "destWalletBalance": "992.17"
+    },
+    "provisionAmount": 901.6
+  }
+}
+"""
+
+res = requests.patch(LOANS_URL, headers=HEADERS, cookies=cookies, params={
+    'loanId': loan_id,
+}, verify=False)
+
+print(res.json())
+
+"""
+{
+  "result": {
+    "id": "0e0e4c93-b7af-4b02-9b68-d439cadb3bc1",
+    "amount": "10",
+    "paidAmount": 10,
+    "time": "2026-12-05T09:07:07.940Z",
+    "closedAt": "2026-12-05T09:07:08.468Z",
+    "createdAt": "2026-12-05T09:07:07.940Z",
+    "updatedAt": "2026-12-05T09:07:08.468Z",
+    "accountId": "84e6f7eb-753b-473f-b564-d63a16731202",
+    "currencyId": "btc",
+    "transaction": {
+      "id": "759a62ad-62cd-4131-8563-e6ba29cf9f97",
+      "sourceWalletId": "4be1e9a5-874d-49b4-8f6e-1349514e15eb",
+      "amountFromSourceWallet": "10",
+      "destWalletId": "e3cf5325-cdaf-4d7d-9808-dcb29654cc5b",
+      "amountToDestWallet": "10",
+      "exchangeRate": "1",
+      "creatorId": "fd715233-3e73-4fc5-9a9c-db28dc9e98e6",
+      "state": "done",
+      "comment": "Loan repayment - Loan ID: 0e0e4c93-b7af-4b02-9b68-d439cadb3bc1",
+      "createdAt": "2026-12-05T09:07:08.461Z",
+      "updatedAt": "2026-12-05T09:07:08.460Z",
+      "sourceWalletVersion": "38",
+      "sourceWalletBalance": "0.00352",
+      "destWalletVersion": "26",
+      "destWalletBalance": "1000000.000"
+    },
+    "paymentAmount": 10,
+    "fullyPaid": true
+  }
 }
 """
 
